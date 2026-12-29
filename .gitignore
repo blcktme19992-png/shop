@@ -1,0 +1,12 @@
+.cursor/
+)+(
+cashier/public/)+(
+
+# cashier secrets and build output
+cashier/.env
+cashier/.env.*
+!cashier/.env.example
+cashier/node_modules/
+cashier/.next/
+cashier/.vercel/
+cashier/seed-output.txt

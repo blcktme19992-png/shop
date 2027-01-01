@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase-admin";
 import { formatMoney } from "@/lib/money";
+import { orderStatusLabel } from "@/lib/order-status";
 
 export default async function AdminOrdersPage() {
   const admin = createAdminClient();
@@ -25,7 +26,7 @@ export default async function AdminOrdersPage() {
               <tr key={order.id} className="border-b">
                 <td className="py-2">{order.order_no}</td>
                 <td>{order.sites?.code}</td>
-                <td>{order.status}</td>
+                <td>{orderStatusLabel(order.status)}</td>
                 <td>{formatMoney(Number(order.subtotal), order.currency)}</td>
                 <td>{formatMoney(Number(order.platform_fee), order.currency)}</td>
                 <td>{formatMoney(Number(order.merchant_amount), order.currency)}</td>

@@ -6,7 +6,7 @@ create extension if not exists "pgcrypto";
 
 create table if not exists public.platform_settings (
   id integer primary key default 1 check (id = 1),
-  default_currency text not null default 'USD',
+  default_currency text not null default 'HKD',
   default_fee_percent numeric(8,4) not null default 3,
   default_fee_fixed numeric(12,2) not null default 0,
   updated_at timestamptz not null default now()
@@ -21,7 +21,7 @@ create table if not exists public.sites (
   code text not null unique,
   name text not null,
   kind text not null check (kind in ('shop', 'franchise')),
-  currency text not null default 'USD',
+  currency text not null default 'HKD',
   fee_percent numeric(8,4) not null default 3,
   fee_fixed numeric(12,2) not null default 0,
   api_key_hash text,
@@ -62,7 +62,7 @@ create table if not exists public.products (
   name text not null,
   description text,
   price numeric(12,2) not null default 0,
-  currency text not null default 'USD',
+  currency text not null default 'HKD',
   image_url text,
   source_path text,
   stock_unlimited boolean not null default true,
@@ -78,7 +78,7 @@ create table if not exists public.orders (
   order_no text not null unique,
   site_id uuid not null references public.sites(id),
   member_id uuid references public.members(id),
-  status text not null default 'pending' check (status in ('pending', 'paid', 'failed', 'cancelled')),
+  status text not null default 'paying' check (status in ('paying', 'paid', 'shipping', 'shipped', 'pending', 'failed', 'cancelled')),
   currency text not null,
   subtotal numeric(12,2) not null,
   fee_percent numeric(8,4) not null,
@@ -188,3 +188,21 @@ grant all on public.password_resets to service_role;
 grant all on public.email_outbox to service_role;
 alter default privileges in schema public grant all on tables to service_role;
 alter default privileges in schema public grant all on sequences to service_role;
+
+-- 幣別改為港幣。金額數字維持不變。
+alter table public.platform_settings alter column default_currency set default 'HKD';
+alter table public.sites alter column currency set default 'HKD';
+alter table public.products alter column currency set default 'HKD';
+update public.platform_settings set default_currency = 'HKD', updated_at = now() where id = 1;
+update public.sites set currency = 'HKD', updated_at = now() where currency is distinct from 'HKD';
+update public.products set currency = 'HKD', updated_at = now() where currency is distinct from 'HKD';
+update public.orders set currency = 'HKD', updated_at = now() where currency is distinct from 'HKD';
+update public.payments set currency = 'HKD' where currency is distinct from 'HKD';
+update public.ledger_entries set currency = 'HKD' where currency is distinct from 'HKD';
+
+-- 訂單狀態改為：付款中、已付款、發貨中、已發貨
+alter table public.orders drop constraint if exists orders_status_check;
+alter table public.orders alter column status set default 'paying';
+update public.orders set status = 'paying', updated_at = now() where status in ('pending', 'failed', 'cancelled');
+alter table public.orders add constraint orders_status_check
+  check (status in ('paying', 'paid', 'shipping', 'shipped', 'pending', 'failed', 'cancelled'));

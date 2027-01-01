@@ -5,7 +5,7 @@ import type { Site } from "@/lib/types";
 export default async function AdminLedgerPage() {
   const admin = createAdminClient();
   const { data: sites } = await admin.from("sites").select("*").order("code");
-  const { data: orders } = await admin.from("orders").select("*").eq("status", "paid");
+  const { data: orders } = await admin.from("orders").select("*").in("status", ["paid", "shipping", "shipped"]);
 
   return (
     <div>

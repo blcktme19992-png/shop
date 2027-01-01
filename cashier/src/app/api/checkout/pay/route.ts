@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { getAuthUser, getMemberForUser } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/env";
 import { markOrderFailed, markOrderPaid } from "@/lib/fulfill";
+import { canPayStatus } from "@/lib/order-status";
 import type { Order } from "@/lib/types";
 
 export async function POST(request: Request) {
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "找不到訂單" }, { status: 404 });
   }
 
-  if (current.status !== "pending") {
+  if (!canPayStatus(current.status)) {
     return NextResponse.json({ error: "訂單狀態不可付款" }, { status: 400 });
   }
 

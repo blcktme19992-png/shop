@@ -13,7 +13,7 @@ export async function markOrderFailed(order: Order) {
     currency: order.currency,
     raw_payload: { mock: true, result: "fail" },
   });
-  await admin.from("orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
+  await admin.from("orders").update({ status: "paying", updated_at: new Date().toISOString() }).eq("id", order.id);
 }
 
 export async function markOrderPaid(order: Order) {

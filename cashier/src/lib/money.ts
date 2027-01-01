@@ -1,5 +1,11 @@
+export const USD_TO_HKD = 7.84;
+
 export function toMoney(value: number) {
   return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+export function usdToHkd(amount: number) {
+  return toMoney(Number(amount) * USD_TO_HKD);
 }
 
 export function calcFees(subtotal: number, feePercent: number, feeFixed: number) {
@@ -10,9 +16,9 @@ export function calcFees(subtotal: number, feePercent: number, feeFixed: number)
 
 export function formatMoney(amount: number, currency: string) {
   try {
-    return new Intl.NumberFormat("zh-Hant", {
+    return new Intl.NumberFormat("zh-HK", {
       style: "currency",
-      currency,
+      currency: currency || "HKD",
     }).format(amount);
   } catch {
     return `${currency} ${amount.toFixed(2)}`;

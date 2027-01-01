@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { getAuthUser, getMemberForUser, getSiteByCode } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/env";
 import { formatMoney } from "@/lib/money";
+import { canPayStatus, orderStatusLabel } from "@/lib/order-status";
 import type { Order, Site } from "@/lib/types";
 import { CheckoutActions } from "./pay-buttons";
 
@@ -51,10 +52,10 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
           合計 {formatMoney(Number(order.subtotal), order.currency)}
         </p>
         <p className="mt-2 text-sm text-stone-500">目前為模擬付款，正式信用卡通道之後再串接。</p>
-        {order.status === "pending" ? (
+        {canPayStatus(order.status) ? (
           <CheckoutActions orderId={order.id} />
         ) : (
-          <p className="mt-4">此訂單狀態：{order.status}</p>
+          <p className="mt-4">此訂單狀態：{orderStatusLabel(order.status)}</p>
         )}
       </div>
     </main>

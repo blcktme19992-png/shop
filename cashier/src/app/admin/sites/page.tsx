@@ -13,7 +13,7 @@ export default async function AdminSitesPage() {
         <input type="hidden" name="action" value="create" />
         <input name="code" placeholder="網站代碼，例如 D" className="rounded border px-3 py-2" required />
         <input name="name" placeholder="網站名稱" className="rounded border px-3 py-2" required />
-        <input name="currency" placeholder="幣別" defaultValue="USD" className="rounded border px-3 py-2" />
+        <input name="currency" placeholder="幣別" defaultValue="HKD" className="rounded border px-3 py-2" />
         <input name="fee_percent" placeholder="抽成 %" defaultValue="3" className="rounded border px-3 py-2" />
         <input name="fee_fixed" placeholder="固定手續費" defaultValue="0" className="rounded border px-3 py-2" />
         <button className="rounded bg-stone-900 px-4 py-2 text-white">新增網站</button>

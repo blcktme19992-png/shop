@@ -26,7 +26,19 @@ function memberAuthEmail(siteCode, email) {
 
 async function upsertSite(site) {
   const { data: existing } = await admin.from("sites").select("*").eq("code", site.code).maybeSingle();
-  if (existing) return existing;
+  if (existing) {
+    if (existing.currency !== site.currency) {
+      const { data: updated, error } = await admin
+        .from("sites")
+        .update({ currency: site.currency, updated_at: new Date().toISOString() })
+        .eq("id", existing.id)
+        .select("*")
+        .single();
+      if (error) throw error;
+      return updated;
+    }
+    return existing;
+  }
   const key = generateApiKey(site.code);
   const { data, error } = await admin
     .from("sites")
@@ -71,7 +83,7 @@ const siteA = await upsertSite({
   code: "A",
   name: "Zulkania A 站",
   kind: "shop",
-  currency: "USD",
+  currency: "HKD",
   fee_percent: 3,
   fee_fixed: 0,
   status: "active",
@@ -82,7 +94,7 @@ const siteB = await upsertSite({
   code: "B",
   name: "B 站示範",
   kind: "franchise",
-  currency: "USD",
+  currency: "HKD",
   fee_percent: 3,
   fee_fixed: 0,
   status: "active",
@@ -93,7 +105,7 @@ const siteC = await upsertSite({
   code: "C",
   name: "C 站示範",
   kind: "franchise",
-  currency: "USD",
+  currency: "HKD",
   fee_percent: 3,
   fee_fixed: 0,
   status: "active",

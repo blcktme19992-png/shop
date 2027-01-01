@@ -101,7 +101,7 @@ export async function POST(request: Request) {
     order_no: makeOrderNo(),
     site_id: site.id,
     member_id: member && member.site_id === site.id ? member.id : null,
-    status: "pending",
+    status: "paying",
     currency: site.currency,
     subtotal,
     fee_percent: fees.fee_percent,

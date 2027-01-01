@@ -17,3 +17,8 @@ export function safeNext(value: string | null | undefined, fallback = "/") {
 
   return fallback;
 }
+
+export function memberNext(value: string | null | undefined) {
+  const next = safeNext(value, "/my-account");
+  return next === "/" ? "/my-account" : next;
+}

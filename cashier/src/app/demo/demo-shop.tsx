@@ -34,7 +34,7 @@ export function DemoShop({
       <p className="mt-3 text-stone-600">這是加盟網站示範頁，結帳會進入同一個收銀台，但帳務分開計算。</p>
       <div className="mt-6 rounded-xl bg-white p-5 shadow-sm">
         <p className="font-medium">{itemName}</p>
-        <p className="mt-1">USD {price.toFixed(2)}</p>
+        <p className="mt-1">HKD {price.toFixed(2)}</p>
         <button onClick={checkout} className="mt-4 rounded bg-stone-900 px-4 py-2 text-white">
           前往收銀台
         </button>

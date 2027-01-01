@@ -24,6 +24,11 @@ const nextPrefixes = [
   "/_next",
   "/storefront.js",
   "/favicon.ico",
+  "/wp-login",
+  "/wp-login.php",
+  "/my-account",
+  "/mycart",
+  "/p",
 ];
 
 const mime = {

@@ -4,7 +4,7 @@ import { memberAuthEmail } from "@/lib/crypto";
 import { getSiteByCode } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/env";
 import { redirectTo } from "@/lib/redirect";
-import { safeNext } from "@/lib/safe-next";
+import { memberNext, safeNext } from "@/lib/safe-next";
 
 export async function POST(request: Request) {
   if (!isSupabaseConfigured()) {
@@ -22,7 +22,8 @@ export async function POST(request: Request) {
     const siteCode = String(form.get("site") || "A");
     const loginId = String(form.get("log") || form.get("email") || "").trim();
     const site = await getSiteByCode(siteCode);
-    const fail = `/wp-login.php?error=1&wp_lang=${encodeURIComponent(lang)}&redirect_to=${encodeURIComponent(next)}`;
+    const memberDest = memberNext(String(form.get("next") || form.get("redirect_to") || ""));
+    const fail = `/wp-login.php?error=1&wp_lang=${encodeURIComponent(lang)}&redirect_to=${encodeURIComponent(memberDest)}`;
     if (!site || !loginId) return redirectTo(request, fail);
 
     const admin = createAdminClient();
@@ -50,7 +51,7 @@ export async function POST(request: Request) {
       await supabase.auth.signOut();
       return redirectTo(request, fail);
     }
-    return redirectTo(request, next);
+    return redirectTo(request, memberDest);
   }
 
   const email = String(form.get("email") || "").trim().toLowerCase();

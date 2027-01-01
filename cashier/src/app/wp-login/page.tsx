@@ -1,5 +1,6 @@
+import { redirect } from "next/navigation";
 import { getAuthUser, getMemberForUser } from "@/lib/auth";
-import { safeNext } from "@/lib/safe-next";
+import { memberNext } from "@/lib/safe-next";
 import { decodeHtml, LOGIN_LANGS, loginCopy, registerCopy, resolveLoginLang } from "@/lib/wp-login";
 
 function loginHref(params: Record<string, string | undefined>) {
@@ -26,13 +27,16 @@ export default async function WpLoginPage({
   const copy = loginCopy(lang);
   const register = registerCopy(lang);
   const action = pick("action") || "login";
-  const next = safeNext(pick("redirect_to") || pick("next"), "/");
+  const next = memberNext(pick("redirect_to") || pick("next"));
   const error = pick("error") || pick("login");
   const checkemail = pick("checkemail");
   const resetKey = pick("key") || "";
   const user = await getAuthUser();
   const member = user ? await getMemberForUser(user.id) : null;
   const loggedIn = Boolean(member);
+  if (loggedIn && (action === "login" || !action)) {
+    redirect("/my-account");
+  }
 
   return (
     <>

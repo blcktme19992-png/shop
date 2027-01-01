@@ -1,6 +1,7 @@
 (function () {
   const CART_KEY = "zk_cart_A";
   let catalog = { ready: false, products: [] };
+  let loggedIn = false;
   const catalogPromise = fetch("/api/storefront/catalog")
     .then((res) => res.json())
     .then((data) => {
@@ -33,10 +34,11 @@
   }
 
   function money(amount, currency) {
+    const code = currency || "HKD";
     try {
-      return new Intl.NumberFormat("en-US", { style: "currency", currency: currency || "USD" }).format(amount);
+      return new Intl.NumberFormat("en-HK", { style: "currency", currency: code === "USD" ? "HKD" : code }).format(amount);
     } catch {
-      return (currency || "USD") + " " + Number(amount).toFixed(2);
+      return "HKD " + Number(amount).toFixed(2);
     }
   }
 
@@ -274,7 +276,7 @@
         link.setAttribute("href", "/wp-login.php?action=lostpassword");
       } else if (path.includes("my-account") || href.includes("wp-login.php") || path.includes("wp-login.php")) {
         const next = encodeURIComponent(location.pathname + location.search);
-        link.setAttribute("href", "/wp-login.php?redirect_to=" + next);
+        link.setAttribute("href", loggedIn ? "/my-account" : "/wp-login.php?redirect_to=" + next);
       }
       if (path.includes("stripe-checkout") || /\/checkout\/?$/.test(path) || /\/checkout\/index\.html$/.test(path)) {
         link.setAttribute("href", "/checkout/");
@@ -363,7 +365,7 @@
     box.innerHTML = `
       <h2>Cart</h2>
       <table style="width:100%;margin-top:12px;border-collapse:collapse">${rows}</table>
-      <p style="text-align:right;font-weight:700;margin-top:16px">Total ${money(total, "USD")}</p>
+      <p style="text-align:right;font-weight:700;margin-top:16px">Total ${money(total, "HKD")}</p>
       <p style="text-align:right"><a href="/checkout/" style="display:inline-block;background:#111;color:#fff;padding:10px 16px;text-decoration:none">Proceed to checkout</a></p>
     `;
     box.querySelectorAll("[data-remove]").forEach((btn) => {
@@ -380,8 +382,7 @@
       return;
     }
     if (/\/my-account\/?$/.test(location.pathname) || location.pathname.endsWith("/my-account/index.html")) {
-      const next = new URLSearchParams(location.search).get("next") || "/";
-      location.replace("/wp-login.php?redirect_to=" + encodeURIComponent(next));
+      return;
     }
   }
 
@@ -473,13 +474,12 @@
 
     const tbody = document.querySelector(".woocommerce-checkout-review-order-table tbody, #order_review tbody");
     if (tbody) tbody.innerHTML = rows;
-    document.querySelectorAll(".order-total .amount, .order-total .woocommerce-Price-amount").forEach((el) => {
-      el.textContent = money(total, "USD");
+    document.querySelectorAll(".cart-subtotal .amount, .cart-subtotal .woocommerce-Price-amount, .order-total .amount, .order-total .woocommerce-Price-amount").forEach((el) => {
+      el.textContent = money(total, "HKD");
     });
-    const totalCell = document.querySelector(".order-total td, .cart-subtotal td");
-    if (totalCell && !document.querySelector(".order-total .amount")) {
-      totalCell.innerHTML = money(total, "USD");
-    }
+    document.querySelectorAll(".cart-subtotal td, .order-total td").forEach((cell) => {
+      if (!cell.querySelector(".amount")) cell.innerHTML = money(total, "HKD");
+    });
 
     const form = document.querySelector("form.checkout, form.woocommerce-checkout");
     if (!form || form.getAttribute("data-zk-bound") === "1") return;
@@ -587,6 +587,8 @@
 
   async function boot() {
     hideOverlays();
+    const session = await fetch("/api/auth/session").then((res) => res.json()).catch(() => ({ loggedIn: false }));
+    loggedIn = Boolean(session.loggedIn);
     rewriteNav();
     updateCartCount(readCart());
     await catalogPromise;

@@ -7,7 +7,7 @@ const cashierRoot = path.resolve(__dirname, "..");
 const siteRoot = path.resolve(cashierRoot, "..");
 const publicRoot = path.join(cashierRoot, "public");
 
-const SKIP_TOP = new Set(["cashier", ".git", "node_modules", ".cursor", "wp-login-scrape"]);
+const SKIP_TOP = new Set(["cashier", ".git", "node_modules", ".cursor", "wp-login-scrape", "my-account"]);
 const TEXT_EXT = new Set([".html", ".css", ".js", ".svg", ".json"]);
 
 function rewriteUploads(text) {

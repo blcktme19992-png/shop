@@ -14,6 +14,7 @@ const APP_PREFIXES = [
   "/mycart",
   "/p",
   "/wp-login",
+  "/my-account",
 ];
 
 function isStorefrontCheckout(pathname: string) {
@@ -35,11 +36,9 @@ export function middleware(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  if (pathname === "/my-account" || pathname === "/my-account/" || pathname === "/my-account/index.html") {
+  if (pathname === "/my-account/" || pathname === "/my-account/index.html") {
     const url = request.nextUrl.clone();
-    url.pathname = "/wp-login";
-    const next = url.searchParams.get("next") || url.searchParams.get("redirect_to") || "/";
-    url.searchParams.set("redirect_to", next);
+    url.pathname = "/my-account";
     return NextResponse.rewrite(url);
   }
 

@@ -54,7 +54,7 @@ export type Order = {
   order_no: string;
   site_id: string;
   member_id: string | null;
-  status: "pending" | "paid" | "failed" | "cancelled";
+  status: "paying" | "paid" | "shipping" | "shipped" | "pending" | "failed" | "cancelled";
   currency: string;
   subtotal: number;
   fee_percent: number;

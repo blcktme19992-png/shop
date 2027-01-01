@@ -7,7 +7,7 @@ export default async function AdminHomePage() {
   const [{ count: siteCount }, { count: orderCount }, { data: paidOrders }] = await Promise.all([
     admin.from("sites").select("*", { count: "exact", head: true }),
     admin.from("orders").select("*", { count: "exact", head: true }),
-    admin.from("orders").select("subtotal, platform_fee, currency").eq("status", "paid"),
+    admin.from("orders").select("subtotal, platform_fee, currency").in("status", ["paid", "shipping", "shipped"]),
   ]);
 
   const sales = (paidOrders || []).reduce((sum, order) => sum + Number(order.subtotal), 0);
@@ -19,8 +19,8 @@ export default async function AdminHomePage() {
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <StatCard label="網站數" value={String(siteCount || 0)} />
         <StatCard label="訂單數" value={String(orderCount || 0)} />
-        <StatCard label="已付款成交" value={formatMoney(sales, "USD")} />
-        <StatCard label="平台抽成" value={formatMoney(fees, "USD")} />
+        <StatCard label="已付款成交" value={formatMoney(sales, "HKD")} />
+        <StatCard label="平台抽成" value={formatMoney(fees, "HKD")} />
       </div>
     </div>
   );

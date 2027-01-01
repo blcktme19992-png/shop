@@ -4,7 +4,7 @@ import { memberAuthEmail } from "@/lib/crypto";
 import { getSiteByCode } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/env";
 import { redirectTo } from "@/lib/redirect";
-import { safeNext } from "@/lib/safe-next";
+import { memberNext } from "@/lib/safe-next";
 
 export async function POST(request: Request) {
   if (!isSupabaseConfigured()) {
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     .toLowerCase();
   const password = String(form.get("password") || "");
   const fullName = String(form.get("full_name") || username);
-  const next = safeNext(String(form.get("next") || ""), "/");
+  const next = memberNext(String(form.get("next") || form.get("redirect_to") || ""));
   const lang = String(form.get("wp_lang") || "en_US");
   const fail = `/wp-login.php?action=register&error=1&wp_lang=${encodeURIComponent(lang)}&redirect_to=${encodeURIComponent(next)}`;
   const site = await getSiteByCode(siteCode);

@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     .insert({
       order_no: makeOrderNo(),
       site_id: site.id,
-      status: "pending",
+      status: "paying",
       currency: site.currency,
       subtotal,
       fee_percent: fees.fee_percent,

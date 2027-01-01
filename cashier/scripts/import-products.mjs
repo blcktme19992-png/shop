@@ -32,8 +32,8 @@ function parseProduct(html, slug) {
       sku: product.sku || null,
       name: product.name || slug,
       description: product.description || null,
-      price: Number(offer?.price || offer?.priceSpecification?.price || 0),
-      currency: offer?.priceCurrency || "USD",
+      price: Math.round((Number(offer?.price || offer?.priceSpecification?.price || 0) * 7.84 + Number.EPSILON) * 100) / 100,
+      currency: "HKD",
       image_url: imageUrl,
       source_path: `/pieces/${slug}/`,
     };

@@ -16,7 +16,7 @@ export async function POST(request: Request) {
       code,
       name: String(form.get("name") || code),
       kind: "franchise",
-      currency: String(form.get("currency") || "USD"),
+      currency: String(form.get("currency") || "HKD"),
       fee_percent: Number(form.get("fee_percent") || 3),
       fee_fixed: Number(form.get("fee_fixed") || 0),
       api_key_hash: key.hash,
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   await admin
     .from("sites")
     .update({
-      currency: String(form.get("currency") || "USD"),
+      currency: String(form.get("currency") || "HKD"),
       fee_percent: Number(form.get("fee_percent") || 0),
       fee_fixed: Number(form.get("fee_fixed") || 0),
       status: String(form.get("status") || "active"),

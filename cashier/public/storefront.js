@@ -174,7 +174,7 @@
   function productImageUrl(url) {
     if (!url) return "";
     if (/^https?:\/\//i.test(url)) return url;
-    if (url.startsWith("/")) return "https://zulkania.com" + url;
+    if (url.startsWith("/")) return url;
     return url;
   }
 
@@ -268,6 +268,9 @@
   function rewriteNav() {
     document.querySelectorAll("a[href]").forEach((link) => {
       const href = link.getAttribute("href") || "";
+      if (!href || href === "#" || href.startsWith("#") || href.startsWith("javascript:") || href.startsWith("mailto:") || href.startsWith("tel:")) {
+        return;
+      }
       const path = resolvePath(href);
       if (/\/cart\/?$/.test(path) || /\/cart\/index\.html$/.test(path)) {
         link.setAttribute("href", "/cart/");
@@ -433,6 +436,33 @@
     });
   }
 
+  function prepareMockCardFields(form) {
+    const card = form.querySelector("#cardnocardno, [name='dhpay_number']");
+    const expiry = form.querySelector("#expiryDate, [name='expiryDate']");
+    const cvv = form.querySelector("#cvvcvv, [name='dhpay_checkcode']");
+    if (card) {
+      card.setAttribute("pattern", "[0-9 ]*");
+      card.removeAttribute("required");
+    }
+    if (expiry) {
+      expiry.removeAttribute("pattern");
+      expiry.removeAttribute("required");
+      expiry.setAttribute("maxlength", "7");
+      expiry.setAttribute("placeholder", "MM/YY");
+      if (expiry.getAttribute("data-zk-expiry") !== "1") {
+        expiry.setAttribute("data-zk-expiry", "1");
+        expiry.addEventListener("input", () => {
+          const digits = expiry.value.replace(/\D/g, "").slice(0, 4);
+          expiry.value = digits.length > 2 ? digits.slice(0, 2) + "/" + digits.slice(2) : digits;
+        });
+      }
+    }
+    if (cvv) {
+      cvv.setAttribute("pattern", "[0-9]*");
+      cvv.removeAttribute("required");
+    }
+  }
+
   async function renderCheckoutPage() {
     if (/\/stripe-checkout\/?/.test(location.pathname) || location.pathname.includes("/stripe-checkout")) {
       location.replace("/checkout/");
@@ -485,6 +515,7 @@
     if (!form || form.getAttribute("data-zk-bound") === "1") return;
     form.setAttribute("data-zk-bound", "1");
     form.setAttribute("action", "/checkout/");
+    prepareMockCardFields(form);
 
     const session = await fetch("/api/auth/session").then((res) => res.json()).catch(() => ({ loggedIn: false }));
     if (session.loggedIn && session.email) {

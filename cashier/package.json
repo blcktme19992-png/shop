@@ -6,6 +6,7 @@
     "dev": "next dev",
     "dev:site": "node server.mjs",
     "copy-storefront": "node scripts/copy-storefront.mjs",
+    "prebuild": "node scripts/copy-storefront.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

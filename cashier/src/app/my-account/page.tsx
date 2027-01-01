@@ -24,69 +24,66 @@ export default async function MyAccountPage() {
     : { data: [] };
 
   return (
-    <main className="mx-auto min-h-screen max-w-4xl bg-white px-4 py-10 text-stone-900">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="zk-account-main">
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
         <div>
-          <p className="text-sm text-stone-500">
-            <a href="/">ZULKANIA</a>
-          </p>
-          <h1 className="mt-1 text-3xl font-semibold">會員資料</h1>
+          <h1>會員資料</h1>
         </div>
         <form action="/api/auth/logout?next=/" method="post">
-          <button className="rounded border px-3 py-2 text-sm">登出</button>
+          <button className="zk-account-logout" type="submit">
+            登出
+          </button>
         </form>
       </div>
 
-      <section className="mt-8 rounded border p-5">
-        <h2 className="text-xl font-semibold">帳號資料</h2>
-        <dl className="mt-3 grid gap-2 text-sm md:grid-cols-2">
+      <section className="zk-account-card">
+        <h2>帳號資料</h2>
+        <dl style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
           <div>
-            <dt className="text-stone-500">使用者名稱</dt>
-            <dd>{member.username || "未設定"}</dd>
+            <dt style={{ color: "#64748b" }}>使用者名稱</dt>
+            <dd style={{ margin: 0 }}>{member.username || "未設定"}</dd>
           </div>
           <div>
-            <dt className="text-stone-500">Email</dt>
-            <dd>{member.email}</dd>
+            <dt style={{ color: "#64748b" }}>Email</dt>
+            <dd style={{ margin: 0 }}>{member.email}</dd>
           </div>
         </dl>
       </section>
 
-      <section className="mt-6 rounded border p-5">
-        <h2 className="text-xl font-semibold">目前購物車</h2>
-        <div className="mt-3">
-          <AccountCart />
-        </div>
+      <section className="zk-account-card">
+        <h2>目前購物車</h2>
+        <AccountCart />
       </section>
 
-      <section className="mt-6 rounded border p-5">
-        <h2 className="text-xl font-semibold">購買紀錄</h2>
+      <section className="zk-account-card">
+        <h2>購買紀錄</h2>
         {!orders?.length ? (
-          <p className="mt-3 text-sm text-stone-600">尚無購買紀錄。</p>
+          <p>尚無購買紀錄。</p>
         ) : (
-          <div className="mt-4 space-y-4">
+          <div style={{ display: "grid", gap: 16 }}>
             {orders.map((order) => {
               const orderItems = (items || []).filter((item) => item.order_id === order.id);
               return (
-                <article key={order.id} className="rounded border p-4 text-sm">
-                  <div className="flex flex-wrap justify-between gap-2">
-                    <p className="font-semibold">{order.order_no}</p>
-                    <p>{orderStatusLabel(order.status)}</p>
+                <article key={order.id} style={{ border: "1px solid #e5e7eb", padding: 16 }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 8 }}>
+                    <p style={{ margin: 0, fontWeight: 600 }}>{order.order_no}</p>
+                    <p style={{ margin: 0 }}>{orderStatusLabel(order.status)}</p>
                   </div>
-                  <p className="mt-1 text-stone-500">{new Date(order.created_at).toLocaleString("zh-HK")}</p>
-                  <ul className="mt-3 space-y-1">
+                  <p style={{ margin: "6px 0 0", color: "#64748b" }}>{new Date(order.created_at).toLocaleString("zh-HK")}</p>
+                  <ul style={{ margin: "12px 0 0", paddingLeft: 18 }}>
                     {orderItems.map((item) => (
                       <li key={item.id}>
                         {item.name} × {item.quantity} · {formatMoney(Number(item.line_total), order.currency)}
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-3 font-medium">合計 {formatMoney(Number(order.subtotal), order.currency)}</p>
+                  <p style={{ margin: "12px 0 0", fontWeight: 600 }}>合計 {formatMoney(Number(order.subtotal), order.currency)}</p>
                 </article>
               );
             })}
           </div>
         )}
       </section>
-    </main>
+    </div>
   );
 }

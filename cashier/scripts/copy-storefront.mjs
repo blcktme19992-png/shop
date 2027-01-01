@@ -11,10 +11,9 @@ const SKIP_TOP = new Set(["cashier", ".git", "node_modules", ".cursor", "wp-logi
 const TEXT_EXT = new Set([".html", ".css", ".js", ".svg", ".json"]);
 
 function rewriteUploads(text) {
-  return text.replace(
-    /(^|["'(\s,])((?:\.\.\/)*)wp-content\/uploads\//g,
-    "$1https://zulkania.com/wp-content/uploads/",
-  );
+  return text
+    .replace(/https?:\/\/zulkania\.com\/wp-content\/uploads\//g, "/wp-content/uploads/")
+    .replace(/(^|["'(\s,])((?:\.\.\/)*)wp-content\/uploads\//g, "$1/wp-content/uploads/");
 }
 
 function stripInlineCss(html) {
@@ -57,7 +56,6 @@ function copyTopLevel() {
       if (entry.name === "wp-content") {
         mkdirSync(to, { recursive: true });
         for (const child of readdirSync(from, { withFileTypes: true })) {
-          if (child.name === "uploads") continue;
           cpSync(path.join(from, child.name), path.join(to, child.name), { recursive: true });
         }
         continue;
@@ -70,6 +68,10 @@ function copyTopLevel() {
 }
 
 if (!existsSync(path.join(siteRoot, "index.html"))) {
+  if (existsSync(path.join(publicRoot, "index.html"))) {
+    console.log("site root missing, using existing public storefront");
+    process.exit(0);
+  }
   throw new Error("找不到 A 站 index.html");
 }
 

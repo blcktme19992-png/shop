@@ -29,7 +29,9 @@ export function AccountCart() {
       const catalog = await fetch("/api/storefront/catalog")
         .then((res) => res.json())
         .catch(() => ({ products: [] }));
-      const map = new Map((catalog.products || []).map((product: Product) => [product.slug, product]));
+      const map = new Map<string, Product>(
+        (catalog.products || []).map((product: Product) => [product.slug, product] as [string, Product]),
+      );
       const next = cart
         .map((item) => {
           const product = map.get(item.slug);
